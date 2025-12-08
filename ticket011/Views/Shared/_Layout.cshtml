@@ -1,0 +1,129 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CampuSupport</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ticket011.styles.css" asp-append-version="true" />
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">
+                    <i class="bi bi-ticket-perforated"></i>
+                </div>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="sidebar-nav-item">
+                    <a class="sidebar-nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")" 
+                       asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-grid"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a class="sidebar-nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Tickets" ? "active" : "")" 
+                       asp-controller="Tickets" asp-action="Index">
+                        <i class="bi bi-list-ul"></i>
+                        <span>Ticket'lar</span>
+                    </a>
+                </li>
+                @if (User.IsInRole("Department") || User.IsInRole("Admin"))
+                {
+                    <li class="sidebar-nav-item">
+                        <a class="sidebar-nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Departments" && ViewContext.RouteData.Values["Action"]?.ToString() == "SupportUsers" ? "active" : "")" 
+                           asp-controller="Departments" asp-action="SupportUsers">
+                            <i class="bi bi-people"></i>
+                            <span>Destek Personelleri</span>
+                        </a>
+                    </li>
+                }
+                @if (User.IsInRole("Department") || User.IsInRole("Admin"))
+                {
+                    <li class="sidebar-nav-item">
+                        <a class="sidebar-nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Departments" && ViewContext.RouteData.Values["Action"]?.ToString() == "WeeklyReport" ? "active" : "")" 
+                           asp-controller="Departments" asp-action="WeeklyReport">
+                            <i class="bi bi-graph-up"></i>
+                            <span>Raporlar</span>
+                        </a>
+                    </li>
+                }
+                <li class="sidebar-nav-item">
+                    <form asp-controller="Account" asp-action="Logout" method="post" style="margin: 0; padding: 0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="sidebar-nav-link" style="width: 100%; text-align: left; border: none; background: transparent; color: white; padding: 12px 15px;">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Çıkış Yap</span>
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Header -->
+            <div class="top-header">
+                <div class="search-bar">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Search" />
+                </div>
+                <div class="user-profile">
+                    <div class="notification-icon">
+                        <i class="bi bi-bell" style="font-size: 20px; color: var(--text-muted);"></i>
+                        <span class="notification-badge"></span>
+                    </div>
+                    <div class="user-avatar">
+                        @{
+                            var userName = User.Identity.Name?.Split('@')[0] ?? "U";
+                            var initials = userName.Length > 0 ? userName.Substring(0, 1).ToUpper() : "U";
+                        }
+                        @initials
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name">@User.Identity.Name</div>
+                        <div class="user-role">
+                            @{
+                                var roles = new List<string>();
+                                if (User.IsInRole("Admin")) roles.Add("Yönetici");
+                                if (User.IsInRole("Department")) roles.Add("Departman");
+                                if (User.IsInRole("Support")) roles.Add("Destek");
+                                if (User.IsInRole("Student")) roles.Add("Öğrenci");
+                            }
+                            @string.Join(", ", roles)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Container -->
+            <div class="content-container">
+                @RenderBody()
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="container-fluid">
+                    &copy; 2025 - CampuSupport - Kampüs Destek & Ticket Yönetim Sistemi
+                </div>
+            </footer>
+        </div>
+    }
+    else
+    {
+        <!-- Not Authenticated - Full Page -->
+        @RenderBody()
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

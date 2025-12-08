@@ -1,0 +1,108 @@
+@model ticket011.Controllers.LoginViewModel
+@{
+    var role = ViewData["Role"]?.ToString() ?? "";
+    var roleName = role switch
+    {
+        "Admin" => "Yönetici",
+        "Department" => "Departman Yöneticisi",
+        "Support" => "Destek Personeli",
+        "Student" => "Öğrenci/Akademisyen",
+        _ => "Kullanıcı"
+    };
+    var roleColor = role switch
+    {
+        "Admin" => "#E17055",
+        "Department" => "#74B9FF",
+        "Support" => "#00B894",
+        "Student" => "#FDCB6E",
+        _ => "#6C5CE7"
+    };
+    ViewData["Title"] = $"{roleName} Girişi";
+}
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-logo">
+            <div class="login-logo-icon" style="background: linear-gradient(135deg, @roleColor, @(roleColor + "DD"));">
+                <i class="bi bi-@(role == "Admin" ? "shield-check" : role == "Department" ? "building" : role == "Support" ? "headset" : "person")"></i>
+            </div>
+            <h3 class="mb-0">@roleName Girişi</h3>
+        </div>
+        <form asp-action="Login" method="post">
+            <input type="hidden" asp-for="Role" value="@role" />
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="Email" class="form-label">
+                    <i class="bi bi-envelope"></i> E-posta
+                </label>
+                <input asp-for="Email" class="form-control" placeholder="ornek@campus.edu" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="Password" class="form-label">
+                    <i class="bi bi-lock"></i> Şifre
+                </label>
+                <input asp-for="Password" class="form-control" placeholder="Şifrenizi giriniz" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <div class="form-check">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label">Beni Hatırla</label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary w-100 btn-lg" style="background: @roleColor; border: none;">
+                    <i class="bi bi-box-arrow-in-right"></i> Giriş Yap
+                </button>
+            </div>
+        </form>
+        
+        <hr class="my-4" />
+        
+        <div class="text-center">
+            <a asp-action="Login" class="btn btn-link" style="color: var(--text-muted);">
+                <i class="bi bi-arrow-left"></i> Geri Dön
+            </a>
+            <span class="mx-2">|</span>
+            <a asp-action="Register" class="btn btn-link" style="color: var(--text-muted);">Kayıt Ol</a>
+        </div>
+
+        @if (!string.IsNullOrEmpty(role))
+        {
+            <div class="card mt-3" style="border: 2px solid @roleColor;">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="bi bi-info-circle"></i> Test Kullanıcı Bilgileri</h6>
+                    @if (role == "Admin")
+                    {
+                        <p class="card-text small mb-1"><strong>E-posta:</strong> admin@campus.edu</p>
+                        <p class="card-text small mb-0"><strong>Şifre:</strong> Admin123!</p>
+                    }
+                    else if (role == "Department")
+                    {
+                        <p class="card-text small mb-1"><strong>E-posta:</strong> dept@campus.edu</p>
+                        <p class="card-text small mb-0"><strong>Şifre:</strong> Dept123!</p>
+                    }
+                    else if (role == "Support")
+                    {
+                        <p class="card-text small mb-1"><strong>E-posta:</strong> support1@campus.edu</p>
+                        <p class="card-text small mb-0"><strong>Şifre:</strong> Support123!</p>
+                    }
+                    else if (role == "Student")
+                    {
+                        <p class="card-text small mb-1"><strong>E-posta:</strong> student@campus.edu</p>
+                        <p class="card-text small mb-0"><strong>Şifre:</strong> Student123!</p>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

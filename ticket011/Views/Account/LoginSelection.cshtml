@@ -1,0 +1,69 @@
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="login-container">
+    <div style="max-width: 900px; width: 100%;">
+        <div class="login-card mb-4">
+            <div class="login-logo">
+                <div class="login-logo-icon">
+                    <i class="bi bi-ticket-perforated"></i>
+                </div>
+                <h2 class="mb-0">CampuSupport</h2>
+                <p class="text-muted">Kampüs Destek & Ticket Yönetim Sistemi</p>
+            </div>
+        </div>
+
+        <h3 class="text-center mb-4" style="color: white;">Giriş Yapmak İstediğiniz Rolü Seçiniz</h3>
+
+        <div class="row g-4">
+            <!-- Admin Girişi -->
+            <div class="col-md-6 col-lg-3">
+                <a asp-action="LoginAs" asp-route-role="Admin" class="role-card">
+                    <div class="role-icon" style="background: linear-gradient(135deg, #E17055, #D63031);">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <div class="role-title">Yönetici</div>
+                    <div class="role-description">Sistem yöneticisi girişi</div>
+                </a>
+            </div>
+
+            <!-- Department Girişi -->
+            <div class="col-md-6 col-lg-3">
+                <a asp-action="LoginAs" asp-route-role="Department" class="role-card">
+                    <div class="role-icon" style="background: linear-gradient(135deg, #74B9FF, #0984E3);">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <div class="role-title">Departman</div>
+                    <div class="role-description">Departman yöneticisi girişi</div>
+                </a>
+            </div>
+
+            <!-- Support Girişi -->
+            <div class="col-md-6 col-lg-3">
+                <a asp-action="LoginAs" asp-route-role="Support" class="role-card">
+                    <div class="role-icon" style="background: linear-gradient(135deg, #00B894, #00A085);">
+                        <i class="bi bi-headset"></i>
+                    </div>
+                    <div class="role-title">Destek Personeli</div>
+                    <div class="role-description">Destek personeli girişi</div>
+                </a>
+            </div>
+
+            <!-- Student Girişi -->
+            <div class="col-md-6 col-lg-3">
+                <a asp-action="LoginAs" asp-route-role="Student" class="role-card">
+                    <div class="role-icon" style="background: linear-gradient(135deg, #FDCB6E, #E17055);">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <div class="role-title">Öğrenci</div>
+                    <div class="role-description">Öğrenci/Akademisyen girişi</div>
+                </a>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <p style="color: white; opacity: 0.9;">Hesabınız yok mu? <a asp-action="Register" style="color: white; text-decoration: underline;">Kayıt Ol</a></p>
+        </div>
+    </div>
+</div>

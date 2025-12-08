@@ -1,0 +1,66 @@
+@model ticket011.Models.Ticket
+@{
+    ViewData["Title"] = "Ticket Atama";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="bi bi-person-plus"></i> Ticket Atama</h2>
+    <a asp-controller="Tickets" asp-action="Index" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Geri Dön
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-file-text"></i> Ticket Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <div class="ticket-info-item mb-2">
+                    <i class="bi bi-type"></i>
+                    <strong>Başlık:</strong> @Model.Title
+                </div>
+                <div class="ticket-info-item mb-2">
+                    <i class="bi bi-building"></i>
+                    <strong>Departman:</strong> @Model.Department.Name
+                </div>
+                <div class="ticket-info-item mb-2">
+                    <i class="bi bi-person"></i>
+                    <strong>Oluşturan:</strong> @Model.CreatedBy.FullName
+                </div>
+                <div class="ticket-info-item">
+                    <i class="bi bi-person-check"></i>
+                    <strong>Mevcut Atama:</strong> @(Model.AssignedTo?.FullName ?? "Atanmamış")
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-people"></i> Destek Personeli Seçimi</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="AssignTicket" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <div class="form-group mb-3">
+                        <label class="form-label">
+                            <i class="bi bi-person-check"></i> Destek Personeli Seçiniz
+                        </label>
+                        <select name="assignedToId" asp-items="ViewBag.SupportUsers" class="form-select">
+                            <option value="">Atama Yapma</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Ata
+                        </button>
+                        <a asp-controller="Tickets" asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> İptal
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

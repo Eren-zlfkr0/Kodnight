@@ -1,0 +1,73 @@
+@model ticket011.Models.CreateTicketViewModel
+@{
+    ViewData["Title"] = "Yeni Ticket Aç";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="bi bi-plus-circle"></i> Yeni Ticket Aç</h2>
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Geri Dön
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-file-text"></i> Ticket Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="All" class="alert alert-danger"></div>
+                    
+                    <div class="form-group mb-3">
+                        <label asp-for="Title" class="form-label">
+                            <i class="bi bi-type"></i> Başlık
+                        </label>
+                        <input asp-for="Title" class="form-control" placeholder="Ticket başlığını giriniz" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label asp-for="Description" class="form-label">
+                            <i class="bi bi-card-text"></i> Açıklama
+                        </label>
+                        <textarea asp-for="Description" class="form-control" rows="5" placeholder="Ticket açıklamasını detaylı bir şekilde yazınız"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label asp-for="DepartmentId" class="form-label">
+                            <i class="bi bi-building"></i> Departman
+                        </label>
+                        <select asp-for="DepartmentId" asp-items="ViewBag.Departments" class="form-select" required>
+                            <option value="">Departman Seçiniz</option>
+                        </select>
+                        <span asp-validation-for="DepartmentId" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label asp-for="Priority" class="form-label">
+                            <i class="bi bi-exclamation-triangle"></i> Öncelik
+                        </label>
+                        <select asp-for="Priority" asp-items="Html.GetEnumSelectList<ticket011.Models.Priority>()" class="form-select"></select>
+                        <span asp-validation-for="Priority" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Ticket Aç
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> İptal
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

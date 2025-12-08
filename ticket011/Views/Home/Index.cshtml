@@ -1,0 +1,117 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<ticket011.Models.ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Dashboard";
+    var user = await UserManager.GetUserAsync(User);
+    var isDepartment = user != null && await UserManager.IsInRoleAsync(user, "Department");
+    var isAdmin = user != null && await UserManager.IsInRoleAsync(user, "Admin");
+}
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <div class="welcome-date">@DateTime.Now.ToString("dd MMMM yyyy")</div>
+        <div class="welcome-title">Hoş geldiniz, @(user?.FullName ?? User.Identity.Name)!</div>
+        <div class="welcome-subtitle">Kampüs destek sisteminizde her zaman güncel kalın</div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-icon purple">
+                    <i class="bi bi-ticket-perforated"></i>
+                </div>
+                <div class="stats-value">0</div>
+                <div class="stats-label">Toplam Ticket</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-icon green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="stats-value">0</div>
+                <div class="stats-label">Çözülen</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-icon orange">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div class="stats-value">0</div>
+                <div class="stats-label">Beklemede</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-icon purple">
+                    <i class="bi bi-arrow-right-circle"></i>
+                </div>
+                <div class="stats-value">0</div>
+                <div class="stats-label">İşlemde</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Hızlı İşlemler</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex gap-3 flex-wrap">
+                        @if (!isDepartment)
+                        {
+                            <a asp-controller="Tickets" asp-action="Create" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Yeni Ticket Aç
+                            </a>
+                        }
+                        <a asp-controller="Tickets" asp-action="Index" class="btn btn-info">
+                            <i class="bi bi-list-ul"></i> Ticket'larımı Görüntüle
+                        </a>
+                        @if (isDepartment || isAdmin)
+                        {
+                            <a asp-controller="Departments" asp-action="SupportUsers" class="btn btn-success">
+                                <i class="bi bi-people"></i> Destek Personelleri
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="login-logo-icon">
+                    <i class="bi bi-ticket-perforated"></i>
+                </div>
+                <h2 class="mb-0">CampuSupport</h2>
+                <p class="text-muted">Kampüs Destek & Ticket Yönetim Sistemi</p>
+            </div>
+            <div class="text-center mb-4">
+                <h4>Hoş Geldiniz</h4>
+                <p class="text-muted">Devam etmek için lütfen giriş yapın</p>
+            </div>
+            <div class="d-grid gap-3">
+                <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Giriş Yap
+                </a>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-person-plus"></i> Kayıt Ol
+                </a>
+            </div>
+            <div class="text-center mt-4">
+                <small class="text-muted">Rollere göre giriş yapmak için "Giriş Yap" butonuna tıklayın</small>
+            </div>
+        </div>
+    </div>
+}

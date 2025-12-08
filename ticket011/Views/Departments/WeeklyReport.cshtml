@@ -1,0 +1,190 @@
+@model ticket011.Controllers.WeeklyReportViewModel
+@{
+    ViewData["Title"] = "Haftalık Rapor";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="bi bi-graph-up"></i> Haftalık İş Analiz Raporu</h2>
+    <a asp-action="SupportUsers" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Geri Dön
+    </a>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="WeeklyReport" method="get">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-person"></i> Destek Personeli
+                        </label>
+                        <select name="supportUserId" asp-items="ViewBag.SupportUsers" class="form-select" onchange="this.form.submit()">
+                            <option value="">Seçiniz</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.SupportUser != null)
+{
+    <div class="card mb-3">
+        <div class="card-header">
+            <h4 class="mb-0"><i class="bi bi-person-circle"></i> @Model.SupportUser.FullName</h4>
+            <p class="mb-0 mt-2 text-muted">
+                <i class="bi bi-calendar-range"></i> Rapor Dönemi: @Model.StartDate.ToString("dd.MM.yyyy") - @Model.EndDate.ToString("dd.MM.yyyy")
+            </p>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <div class="stats-card">
+                        <div class="stats-icon purple">
+                            <i class="bi bi-ticket-perforated"></i>
+                        </div>
+                        <div class="stats-value">@Model.TotalTickets</div>
+                        <div class="stats-label">Toplam Ticket</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stats-card">
+                        <div class="stats-icon green">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div class="stats-value">@Model.CompletedTickets</div>
+                        <div class="stats-label">Tamamlanan</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stats-card">
+                        <div class="stats-icon orange">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <div class="stats-value">@Model.OpenTickets</div>
+                        <div class="stats-label">Açık Ticket</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stats-card">
+                        <div class="stats-icon purple">
+                            <i class="bi bi-percent"></i>
+                        </div>
+                        <div class="stats-value">@(Model.TotalTickets > 0 ? (Model.CompletedTickets * 100 / Model.TotalTickets).ToString("F0") : "0")%</div>
+                        <div class="stats-label">Tamamlanma Oranı</div>
+                    </div>
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="row mt-4">
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="mb-3"><i class="bi bi-clock"></i> Ortalama Tepki Süresi</h5>
+                            <p class="h3 mb-0" style="color: var(--primary-purple);">@Model.AverageResponseTime.ToString("F2") saat</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="mb-3"><i class="bi bi-hourglass-split"></i> Ortalama Çözüm Süresi</h5>
+                            <p class="h3 mb-0" style="color: var(--success-green);">@Model.AverageResolutionTime.ToString("F2") saat</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="mb-3"><i class="bi bi-arrow-down-circle"></i> En Kısa Çözüm Süresi</h5>
+                            <p class="h3 mb-0" style="color: var(--success-green);">@Model.ShortestResolutionTime.ToString("F2") saat</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="mb-3"><i class="bi bi-arrow-up-circle"></i> En Uzun Çözüm Süresi</h5>
+                            <p class="h3 mb-0" style="color: var(--danger-red);">@Model.LongestResolutionTime.ToString("F2") saat</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.TicketDetails != null && Model.TicketDetails.Any())
+    {
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-list-ul"></i> Ticket Detayları</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Başlık</th>
+                                <th>Durum</th>
+                                <th>Oluşturulma</th>
+                                <th>Tepki Süresi</th>
+                                <th>Çözüm Süresi</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ticket in Model.TicketDetails)
+                            {
+                                <tr>
+                                    <td>@ticket.TicketId</td>
+                                    <td>@ticket.Title</td>
+                                    <td>
+                                        <span class="badge @(ticket.Status == ticket011.Models.TicketStatus.Open ? "bg-warning" : 
+                                                             ticket.Status == ticket011.Models.TicketStatus.InProgress ? "bg-info" : 
+                                                             ticket.Status == ticket011.Models.TicketStatus.Resolved ? "bg-success" : "bg-secondary")">
+                                            @ticket.Status
+                                        </span>
+                                    </td>
+                                    <td>@ticket.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>
+                                        @if (ticket.ResponseTimeHours.HasValue)
+                                        {
+                                            <span>@ticket.ResponseTimeHours.Value.ToString("F2") saat</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (ticket.ResolutionTimeHours.HasValue)
+                                        {
+                                            <span>@ticket.ResolutionTimeHours.Value.ToString("F2") saat</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Tickets" asp-action="Details" asp-route-id="@ticket.TicketId" class="btn btn-sm btn-info">
+                                            <i class="bi bi-eye"></i> Detay
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+}

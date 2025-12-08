@@ -1,0 +1,240 @@
+@model ticket011.Models.Ticket
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ticket011.Models.ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Ticket Detayı";
+    var user = await UserManager.GetUserAsync(User);
+    var isAdmin = user != null && await UserManager.IsInRoleAsync(user, "Admin");
+    var isSupport = user != null && await UserManager.IsInRoleAsync(user, "Support");
+    var isDepartment = user != null && await UserManager.IsInRoleAsync(user, "Department");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="bi bi-file-text"></i> Ticket Detayı</h2>
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Listeye Dön
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Ticket Info Card -->
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">@Model.Title</h4>
+                <div class="d-flex gap-2">
+                    <span class="badge @(Model.Status == ticket011.Models.TicketStatus.Open ? "bg-warning" : 
+                                         Model.Status == ticket011.Models.TicketStatus.InProgress ? "bg-info" : 
+                                         Model.Status == ticket011.Models.TicketStatus.Resolved ? "bg-success" : "bg-secondary")">
+                        @Model.Status
+                    </span>
+                    <span class="badge @(Model.Priority == ticket011.Models.Priority.High ? "bg-danger" : 
+                                         Model.Priority == ticket011.Models.Priority.Medium ? "bg-warning" : "bg-secondary")">
+                        @Model.Priority
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="ticket-info-item mb-2">
+                            <i class="bi bi-building"></i>
+                            <strong>Departman:</strong> @Model.Department.Name
+                        </div>
+                        <div class="ticket-info-item mb-2">
+                            <i class="bi bi-person"></i>
+                            <strong>Oluşturan:</strong> @Model.CreatedBy.FullName
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="ticket-info-item mb-2">
+                            <i class="bi bi-person-check"></i>
+                            <strong>Atanan:</strong> @(Model.AssignedTo?.FullName ?? "Atanmamış")
+                        </div>
+                        <div class="ticket-info-item mb-2">
+                            <i class="bi bi-calendar"></i>
+                            <strong>Oluşturulma:</strong> @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <h5 class="mb-3"><i class="bi bi-card-text"></i> Açıklama</h5>
+                <p class="mb-0" style="white-space: pre-wrap;">@Model.Description</p>
+            </div>
+        </div>
+
+        <!-- Comments Card -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-chat-dots"></i> Yorumlar</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Comments != null && Model.Comments.Any())
+                {
+                    @foreach (var comment in Model.Comments.OrderBy(c => c.CreatedAt))
+                    {
+                        <div class="mb-3 p-3 border rounded" style="background: var(--background-light);">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <strong><i class="bi bi-person-circle"></i> @comment.User.FullName</strong>
+                                </div>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock"></i> @comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                                </small>
+                            </div>
+                            <p class="mb-0" style="white-space: pre-wrap;">@comment.Content</p>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted text-center py-3">Henüz yorum bulunmamaktadır.</p>
+                }
+
+                <hr />
+
+                @{
+                    // Authorization rules:
+                    // - Admin: Can comment on any ticket
+                    // - Department: Can comment ONLY on tickets in their department
+                    // - Support: Can comment on assigned tickets OR open tickets from their department
+                    // - Student: Can ONLY comment on their own tickets (regardless of status)
+                    bool canComment = isAdmin || 
+                                     (isDepartment && Model.DepartmentId == user?.DepartmentId) || // Department can only comment on their department's tickets
+                                     Model.CreatedById == user?.Id || // Student can only comment on their own tickets
+                                     (isSupport && (Model.AssignedToId == user?.Id || 
+                                                   (Model.DepartmentId == user?.DepartmentId && Model.Status == ticket011.Models.TicketStatus.Open)));
+                }
+
+                @if (canComment)
+                {
+                    <h6 class="mb-3"><i class="bi bi-plus-circle"></i> Yorum Ekle</h6>
+                    <form asp-controller="Comments" asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ticketId" value="@Model.Id" />
+                        <div class="form-group mb-3">
+                            <textarea name="content" class="form-control" rows="3" required placeholder="Yorumunuzu buraya yazın..." minlength="1"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Yorum Ekle
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> <small>Bu ticket'a yorum eklemek için yetkiniz bulunmamaktadır.</small>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Status Change Card -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-arrow-repeat"></i> Durum Değiştir</h5>
+            </div>
+            <div class="card-body">
+                @{
+                    bool canChangeStatus = (isSupport && Model.AssignedToId == user?.Id) || isAdmin;
+                }
+                
+                @if (canChangeStatus)
+                {
+                    <div class="d-grid gap-2">
+                        @if (Model.Status != ticket011.Models.TicketStatus.InProgress)
+                        {
+                            <form asp-action="ChangeStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="newStatus" value="@ticket011.Models.TicketStatus.InProgress" />
+                                <button type="submit" class="btn btn-info w-100 mb-2">
+                                    <i class="bi bi-arrow-right-circle"></i> İşleme Al
+                                </button>
+                            </form>
+                        }
+                        
+                        @if (Model.Status != ticket011.Models.TicketStatus.Resolved)
+                        {
+                            <form asp-action="ChangeStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="newStatus" value="@ticket011.Models.TicketStatus.Resolved" />
+                                <button type="submit" class="btn btn-success w-100 mb-2">
+                                    <i class="bi bi-check-circle"></i> Çözüldü
+                                </button>
+                            </form>
+                        }
+                        
+                        @if (Model.Status != ticket011.Models.TicketStatus.Closed)
+                        {
+                            <form asp-action="ChangeStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="newStatus" value="@ticket011.Models.TicketStatus.Closed" />
+                                <button type="submit" class="btn btn-secondary w-100 mb-2">
+                                    <i class="bi bi-lock"></i> Kapat
+                                </button>
+                            </form>
+                        }
+                        
+                        @if (Model.Status != ticket011.Models.TicketStatus.Open)
+                        {
+                            <form asp-action="ChangeStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="newStatus" value="@ticket011.Models.TicketStatus.Open" />
+                                <button type="submit" class="btn btn-warning w-100 mb-2">
+                                    <i class="bi bi-folder-open"></i> Açık Yap
+                                </button>
+                            </form>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted small text-center">
+                        <i class="bi bi-info-circle"></i> Durum değiştirmek için bu ticket size atanmış olmalıdır.
+                    </p>
+                }
+            </div>
+        </div>
+        
+        <!-- Actions Card -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gear"></i> İşlemler</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    @if ((isSupport && Model.AssignedToId == user?.Id) || isAdmin)
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Detaylı Düzenle
+                        </a>
+                    }
+                    @if (isDepartment || isAdmin)
+                    {
+                        <a asp-controller="Departments" asp-action="AssignTicket" asp-route-id="@Model.Id" class="btn btn-info">
+                            <i class="bi bi-person-plus"></i> Atama Yap
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

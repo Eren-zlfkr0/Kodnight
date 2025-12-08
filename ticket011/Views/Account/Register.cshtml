@@ -1,0 +1,75 @@
+@model ticket011.Controllers.RegisterViewModel
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-logo">
+            <div class="login-logo-icon">
+                <i class="bi bi-person-plus"></i>
+            </div>
+            <h3 class="mb-0">Kayıt Ol</h3>
+            <p class="text-muted">Yeni hesap oluşturun</p>
+        </div>
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="Email" class="form-label">
+                    <i class="bi bi-envelope"></i> E-posta
+                </label>
+                <input asp-for="Email" class="form-control" placeholder="ornek@campus.edu" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="FullName" class="form-label">
+                    <i class="bi bi-person"></i> Ad Soyad
+                </label>
+                <input asp-for="FullName" class="form-control" placeholder="Adınız ve soyadınız" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="StudentNumber" class="form-label">
+                    <i class="bi bi-123"></i> Öğrenci Numarası (Opsiyonel)
+                </label>
+                <input asp-for="StudentNumber" class="form-control" placeholder="Öğrenci numaranız" />
+                <span asp-validation-for="StudentNumber" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="Password" class="form-label">
+                    <i class="bi bi-lock"></i> Şifre
+                </label>
+                <input asp-for="Password" class="form-control" placeholder="En az 6 karakter" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="ConfirmPassword" class="form-label">
+                    <i class="bi bi-lock-fill"></i> Şifre Tekrar
+                </label>
+                <input asp-for="ConfirmPassword" class="form-control" placeholder="Şifrenizi tekrar giriniz" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary w-100 btn-lg">
+                    <i class="bi bi-person-plus"></i> Kayıt Ol
+                </button>
+            </div>
+        </form>
+        
+        <hr class="my-4" />
+        
+        <div class="text-center">
+            <p class="text-muted">Zaten hesabınız var mı? <a asp-action="Login" style="color: var(--primary-purple);">Giriş Yap</a></p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
