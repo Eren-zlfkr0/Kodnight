@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using ticket011.Data;
 using ticket011.Models;
+using ticket011.Services;
 
 namespace ticket011.Controllers
 {
@@ -13,11 +14,22 @@ namespace ticket011.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IAIService _aiService;
+        private readonly INotificationService _notificationService;
+        private readonly ILogger<TicketsController> _logger;
 
-        public TicketsController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public TicketsController(
+            ApplicationDbContext context, 
+            UserManager<ApplicationUser> userManager,
+            IAIService aiService,
+            INotificationService notificationService,
+            ILogger<TicketsController> logger)
         {
             _context = context;
             _userManager = userManager;
+            _aiService = aiService;
+            _notificationService = notificationService;
+            _logger = logger;
         }
 
         // GET: Tickets
@@ -78,7 +90,7 @@ namespace ticket011.Controllers
             ViewBag.PrioritySort = prioritySort;
             ViewBag.Departments = new SelectList(await _context.Departments.ToListAsync(), "Id", "Name", departmentFilter);
             ViewBag.Statuses = Enum.GetValues(typeof(TicketStatus)).Cast<TicketStatus>()
-                .Select(s => new SelectListItem { Text = s.ToString(), Value = s.ToString() });
+                .Select(s => new SelectListItem { Text = Helpers.EnumHelper.GetStatusDisplayName(s), Value = s.ToString() });
 
             return View(await tickets.ToListAsync());
         }
@@ -124,6 +136,31 @@ namespace ticket011.Controllers
                 return Forbid();
             }
 
+            // Generate AI summary and response draft for support users
+            string? aiSummary = null;
+            string? aiResponseDraft = null;
+            
+            if (isSupport || isAdmin || isDepartment)
+            {
+                try
+                {
+                    _logger.LogInformation("Generating AI summary for ticket {TicketId}", ticket.Id);
+                    aiSummary = await _aiService.GenerateSummaryAsync(ticket.Description);
+                    
+                    var previousComments = string.Join("\n", ticket.Comments.OrderBy(c => c.CreatedAt).Select(c => $"{c.User.FullName}: {c.Content}"));
+                    _logger.LogInformation("Generating AI response draft for ticket {TicketId}", ticket.Id);
+                    aiResponseDraft = await _aiService.GenerateResponseDraftAsync(ticket.Description, previousComments);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error generating AI content for ticket {TicketId}", ticket.Id);
+                    // Continue without AI content
+                }
+            }
+
+            ViewBag.AISummary = aiSummary;
+            ViewBag.AIResponseDraft = aiResponseDraft;
+
             return View(ticket);
         }
 
@@ -140,6 +177,35 @@ namespace ticket011.Controllers
             return View(new CreateTicketViewModel());
         }
 
+        // POST: Tickets/GetAISuggestions
+        [HttpPost]
+        public async Task<IActionResult> GetAISuggestions([FromBody] string description)
+        {
+            if (string.IsNullOrWhiteSpace(description))
+            {
+                return Json(new { success = false, message = "Açıklama boş olamaz" });
+            }
+
+            try
+            {
+                _logger.LogInformation("AI suggestion requested for description length: {Length}", description.Length);
+                var suggestion = await _aiService.SuggestCategoryAndPriorityAsync(description);
+                
+                return Json(new
+                {
+                    success = true,
+                    category = suggestion.SuggestedCategory,
+                    priority = suggestion.SuggestedPriority.ToString(),
+                    reasoning = suggestion.Reasoning
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting AI suggestions");
+                return Json(new { success = false, message = "AI önerisi alınırken hata oluştu" });
+            }
+        }
+
         // POST: Tickets/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -148,12 +214,51 @@ namespace ticket011.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Unauthorized();
 
+            // If no department selected, try to get AI suggestion
+            if (!viewModel.DepartmentId.HasValue && !string.IsNullOrWhiteSpace(viewModel.Description))
+            {
+                try
+                {
+                    var suggestion = await _aiService.SuggestCategoryAndPriorityAsync(viewModel.Description);
+                    viewModel.SuggestedCategory = suggestion.SuggestedCategory;
+                    if (viewModel.Priority == Priority.Medium)
+                    {
+                        viewModel.Priority = suggestion.SuggestedPriority;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "AI suggestion failed during ticket creation, continuing without it");
+                }
+            }
+
+            // Auto-generate title if not provided
+            if (string.IsNullOrWhiteSpace(viewModel.Title) && !string.IsNullOrWhiteSpace(viewModel.Description))
+            {
+                viewModel.Title = viewModel.Description.Length > 50 
+                    ? viewModel.Description.Substring(0, 50) + "..." 
+                    : viewModel.Description;
+            }
+
+            // Validate required fields
+            if (string.IsNullOrWhiteSpace(viewModel.Description))
+            {
+                ModelState.AddModelError("Description", "Açıklama zorunludur");
+            }
+
+            if (!viewModel.DepartmentId.HasValue)
+            {
+                ModelState.AddModelError("DepartmentId", "Departman seçimi zorunludur");
+            }
+
             if (ModelState.IsValid)
             {
                 try
                 {
+                    _logger.LogInformation("Creating new ticket by user {UserId}", user.Id);
+
                     // Load department to set navigation property
-                    var department = await _context.Departments.FindAsync(viewModel.DepartmentId);
+                    var department = await _context.Departments.FindAsync(viewModel.DepartmentId!.Value);
                     if (department == null)
                     {
                         ModelState.AddModelError("DepartmentId", "Seçilen departman bulunamadı.");
@@ -164,9 +269,9 @@ namespace ticket011.Controllers
                     // Create a new ticket object manually to avoid navigation property validation issues
                     var ticket = new Ticket
                     {
-                        Title = viewModel.Title,
+                        Title = viewModel.Title ?? "Başlıksız Ticket",
                         Description = viewModel.Description,
-                        DepartmentId = viewModel.DepartmentId,
+                        DepartmentId = viewModel.DepartmentId.Value,
                         Priority = viewModel.Priority,
                         Status = TicketStatus.Open,
                         CreatedAt = DateTime.UtcNow,
@@ -177,10 +282,13 @@ namespace ticket011.Controllers
 
                     _context.Add(ticket);
                     await _context.SaveChangesAsync();
+
+                    _logger.LogInformation("Ticket created successfully. Ticket ID: {TicketId}", ticket.Id);
                     return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateException ex)
                 {
+                    _logger.LogError(ex, "Database error while creating ticket");
                     ModelState.AddModelError("", $"Veritabanı hatası: {ex.Message}");
                     if (ex.InnerException != null)
                     {
@@ -189,6 +297,7 @@ namespace ticket011.Controllers
                 }
                 catch (Exception ex)
                 {
+                    _logger.LogError(ex, "Error creating ticket");
                     ModelState.AddModelError("", $"Bir hata oluştu: {ex.Message}");
                 }
             }
@@ -230,7 +339,7 @@ namespace ticket011.Controllers
             }
 
             ViewBag.Statuses = Enum.GetValues(typeof(TicketStatus)).Cast<TicketStatus>()
-                .Select(s => new SelectListItem { Text = s.ToString(), Value = s.ToString(), Selected = s == ticket.Status });
+                .Select(s => new SelectListItem { Text = Helpers.EnumHelper.GetStatusDisplayName(s), Value = s.ToString(), Selected = s == ticket.Status });
             
             return View(ticket);
         }
@@ -273,6 +382,8 @@ namespace ticket011.Controllers
             {
                 try
                 {
+                    var wasResolved = existingTicket.Status == TicketStatus.Resolved;
+                    
                     existingTicket.Title = ticket.Title;
                     existingTicket.Description = ticket.Description;
                     existingTicket.Status = ticket.Status;
@@ -290,6 +401,29 @@ namespace ticket011.Controllers
 
                     _context.Update(existingTicket);
                     await _context.SaveChangesAsync();
+
+                    // Send notification if ticket was just resolved
+                    if (ticket.Status == TicketStatus.Resolved && !wasResolved)
+                    {
+                        _logger.LogInformation("Ticket {TicketId} resolved, sending notification", ticket.Id);
+                        try
+                        {
+                            var recipientEmail = existingTicket.CreatedBy?.Email;
+                            await _notificationService.SendTicketResolvedNotificationAsync(
+                                ticket.Id,
+                                ticket.Title,
+                                ticket.Description,
+                                ticket.Status.ToString(),
+                                recipientEmail);
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, "Failed to send notification for ticket {TicketId}", ticket.Id);
+                            // Don't fail the request if notification fails
+                        }
+                    }
+
+                    _logger.LogInformation("Ticket {TicketId} updated successfully", ticket.Id);
                     return RedirectToAction(nameof(Details), new { id = ticket.Id });
                 }
                 catch (DbUpdateConcurrencyException)
@@ -315,7 +449,7 @@ namespace ticket011.Controllers
             }
 
             ViewBag.Statuses = Enum.GetValues(typeof(TicketStatus)).Cast<TicketStatus>()
-                .Select(s => new SelectListItem { Text = s.ToString(), Value = s.ToString(), Selected = s == ticket.Status });
+                .Select(s => new SelectListItem { Text = Helpers.EnumHelper.GetStatusDisplayName(s), Value = s.ToString(), Selected = s == ticket.Status });
             
             return View(existingTicket);
         }
@@ -344,6 +478,8 @@ namespace ticket011.Controllers
                 return Forbid();
             }
 
+            var wasResolved = ticket.Status == TicketStatus.Resolved;
+            
             ticket.Status = newStatus;
             ticket.UpdatedAt = DateTime.UtcNow;
 
@@ -358,6 +494,30 @@ namespace ticket011.Controllers
 
             _context.Update(ticket);
             await _context.SaveChangesAsync();
+
+            // Send notification if ticket was just resolved
+            if (newStatus == TicketStatus.Resolved && !wasResolved)
+            {
+                _logger.LogInformation("Ticket {TicketId} resolved via ChangeStatus, sending notification", ticket.Id);
+                try
+                {
+                    // Load ticket with CreatedBy for email
+                    await _context.Entry(ticket).Reference(t => t.CreatedBy).LoadAsync();
+                    var recipientEmail = ticket.CreatedBy?.Email;
+                    
+                    await _notificationService.SendTicketResolvedNotificationAsync(
+                        ticket.Id,
+                        ticket.Title,
+                        ticket.Description,
+                        ticket.Status.ToString(),
+                        recipientEmail);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Failed to send notification for ticket {TicketId}", ticket.Id);
+                    // Don't fail the request if notification fails
+                }
+            }
 
             return RedirectToAction("Details", new { id = ticket.Id });
         }

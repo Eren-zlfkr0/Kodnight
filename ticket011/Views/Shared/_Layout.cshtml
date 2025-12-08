@@ -24,7 +24,7 @@
                     <a class="sidebar-nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")" 
                        asp-controller="Home" asp-action="Index">
                         <i class="bi bi-grid"></i>
-                        <span>Dashboard</span>
+                        <span>Kontrol Paneli</span>
                     </a>
                 </li>
                 <li class="sidebar-nav-item">
@@ -72,7 +72,7 @@
             <div class="top-header">
                 <div class="search-bar">
                     <i class="bi bi-search"></i>
-                    <input type="text" placeholder="Search" />
+                    <input type="text" placeholder="Ara" />
                 </div>
                 <div class="user-profile">
                     <div class="notification-icon">
@@ -110,7 +110,7 @@
             <!-- Footer -->
             <footer class="footer">
                 <div class="container-fluid">
-                    &copy; 2025 - CampuSupport - Kampüs Destek & Ticket Yönetim Sistemi
+                    <small>&copy; 2025 - CampuSupport - Kampüs Destek & Ticket Yönetim Sistemi</small>
                 </div>
             </footer>
         </div>

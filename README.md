@@ -1,6 +1,24 @@
-# CampuSupport - Kampüs Destek & Ticket Yönetim Sistemi
+# CampuSupport - AI Destekli Kampüs Destek & Ticket Yönetim Sistemi
 
-CampuSupport, kampüs içi destek birimlerine ticket açma ve yönetim sistemi sağlayan bir ASP.NET Core MVC uygulamasıdır.
+CampuSupport, kampüs içi destek birimlerine ticket açma ve yönetim sistemi sağlayan, AI destekli bir ASP.NET Core MVC uygulamasıdır.
+
+## 🚀 Bölüm 2 Özellikleri (AI & API Entegrasyonu)
+
+### AI Destekli Özellikler
+- **Otomatik Kategori ve Öncelik Önerisi**: Ticket açılırken AI, açıklamayı analiz ederek kategori ve öncelik önerir
+- **AI Özet**: Support personeli için ticket açıklamalarının otomatik özeti
+- **AI Cevap Taslağı**: Support personeli için profesyonel cevap taslakları
+
+### Harici API Entegrasyonu
+- **Bildirim Sistemi**: Ticket çözüldüğünde e-posta/Slack webhook üzerinden bildirim gönderimi
+- **Yapılandırılabilir API**: Email, Slack veya diğer webhook servisleri için esnek yapı
+
+### Geliştirme ve DevOps
+- **Git Branch Yapısı**: main, dev ve feature branch'leri
+- **CI/CD Pipeline**: GitHub Actions ile otomatik build ve test
+- **API Dokümantasyonu**: Swagger/OpenAPI ile tam dokümantasyon
+- **Test Kapsamı**: Unit ve integration testler
+- **Logging**: Kapsamlı logging sistemi (ticket, AI, bildirim işlemleri)
 
 ## Özellikler
 
@@ -59,6 +77,10 @@ CampuSupport, kampüs içi destek birimlerine ticket açma ve yönetim sistemi s
 - **ASP.NET Core Identity** - Authentication & Authorization
 - **SQL Server LocalDB** - Veritabanı
 - **Bootstrap 5** - UI Framework
+- **OpenAI API** - AI servisleri (kategori/öncelik önerisi, özet, cevap taslağı)
+- **Swagger/OpenAPI** - API dokümantasyonu
+- **DotNetEnv** - .env dosyası desteği
+- **xUnit & Moq** - Test framework'leri
 
 ### Veritabanı
 - **SQL Server LocalDB** kullanılmaktadır
@@ -87,7 +109,20 @@ CampuSupport, kampüs içi destek birimlerine ticket açma ve yönetim sistemi s
    cd ticket011
    ```
 
-2. **NuGet paketlerini geri yükleyin**
+2. **.env dosyası oluşturun** (opsiyonel)
+   
+   Proje kök dizininde `.env` dosyası oluşturun:
+   ```env
+   AI_API_KEY=your-openai-api-key
+   AI_API_URL=https://api.openai.com/v1/chat/completions
+   AI_MODEL=gpt-3.5-turbo
+   NOTIFICATION_API_KEY=your-notification-api-key
+   NOTIFICATION_API_URL=https://your-webhook-url.com/api/notify
+   ```
+   
+   Veya `appsettings.json` dosyasında yapılandırabilirsiniz.
+
+3. **NuGet paketlerini geri yükleyin**
    ```bash
    dotnet restore
    ```
@@ -176,11 +211,14 @@ Uygulama ilk çalıştırıldığında otomatik olarak aşağıdaki test kullan�
 
 ## Kullanım
 
-### Ticket Açma
+### Ticket Açma (AI Destekli)
 1. Giriş yapın (veya kayıt olun)
 2. "Yeni Ticket Aç" butonuna tıklayın
-3. Başlık, açıklama, departman ve öncelik bilgilerini girin
-4. "Ticket Aç" butonuna tıklayın
+3. **Sadece açıklama yazın** - AI otomatik olarak kategori ve öncelik önerecektir
+4. AI önerilerini inceleyin ve kabul edin veya manuel değiştirin
+5. "Ticket Aç" butonuna tıklayın
+
+**Not**: Başlık opsiyoneldir - AI otomatik oluşturabilir.
 
 ### Ticket Yönetimi
 - **Öğrenci:** Sadece kendi ticket'larını görebilir ve durumlarını takip edebilir
@@ -207,6 +245,11 @@ ticket011/
 │   ├── Ticket.cs
 │   ├── Comment.cs
 │   └── Department.cs
+├── Services/            # Servis katmanı
+│   ├── IAIService.cs
+│   ├── OpenAIService.cs
+│   ├── INotificationService.cs
+│   └── EmailNotificationService.cs
 ├── Data/                # DbContext ve Seed Data
 │   ├── ApplicationDbContext.cs
 │   └── SeedData.cs
@@ -216,8 +259,48 @@ ticket011/
 │   ├── Departments/
 │   └── Shared/
 ├── wwwroot/             # Statik dosyalar
+├── .github/workflows/    # CI/CD Pipeline
+│   └── ci.yml
+├── ticket011.Tests/      # Test projesi
+│   ├── Services/
+│   └── Controllers/
+├── .env                 # Ortam değişkenleri (gitignore'da)
+├── appsettings.json     # Yapılandırma
 └── Program.cs           # Uygulama yapılandırması
 ```
+
+## Git Branch Yapısı
+
+- **main**: Stabil, production-ready kod
+- **dev**: Geliştirme branch'i
+- **feature/***: Yeni özellikler için branch'ler
+  - Örnek: `feature/ai-suggestion`, `feature/notification-api`
+
+### Pull Request İş Akışı
+1. Feature branch oluştur: `git checkout -b feature/yeni-ozellik`
+2. Değişiklikleri yap ve commit et
+3. GitHub'da Pull Request oluştur
+4. CI pipeline başarılı olmalı
+5. Code review sonrası merge
+
+## API Dokümantasyonu
+
+Swagger UI'ya erişmek için:
+- Development modunda: `https://localhost:5001/swagger`
+- Tüm endpoint'ler dokümante edilmiştir
+
+## Testler
+
+Testleri çalıştırmak için:
+```bash
+cd ticket011.Tests
+dotnet test
+```
+
+Test kapsamı:
+- AI servis testleri (mock)
+- Ticket oluşturma testleri
+- Controller testleri
 
 ## Geliştirme Notları
 
@@ -225,6 +308,17 @@ ticket011/
 - Seed data otomatik olarak yüklenir (roller, departmanlar, test kullanıcıları)
 - Şifre gereksinimleri: En az 6 karakter, bir rakam, bir küçük harf
 - E-posta doğrulaması kapalıdır (geliştirme için)
+- AI API key yapılandırılmazsa fallback mekanizması devreye girer
+- Bildirim API yapılandırılmazsa loglama yapılır (geliştirme için)
+
+## Logging
+
+Sistem aşağıdaki işlemleri loglar:
+- Ticket oluşturma/güncelleme
+- AI servis çağrıları (başarılı/başarısız)
+- Bildirim gönderme denemeleri
+
+Loglar konsola ve debug output'a yazılır.
 
 ## Lisans
 

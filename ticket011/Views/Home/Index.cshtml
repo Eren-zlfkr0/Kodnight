@@ -1,7 +1,7 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @inject UserManager<ticket011.Models.ApplicationUser> UserManager
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Kontrol Paneli";
     var user = await UserManager.GetUserAsync(User);
     var isDepartment = user != null && await UserManager.IsInRoleAsync(user, "Department");
     var isAdmin = user != null && await UserManager.IsInRoleAsync(user, "Admin");

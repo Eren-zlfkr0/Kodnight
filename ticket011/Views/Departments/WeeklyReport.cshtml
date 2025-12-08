@@ -150,7 +150,7 @@
                                         <span class="badge @(ticket.Status == ticket011.Models.TicketStatus.Open ? "bg-warning" : 
                                                              ticket.Status == ticket011.Models.TicketStatus.InProgress ? "bg-info" : 
                                                              ticket.Status == ticket011.Models.TicketStatus.Resolved ? "bg-success" : "bg-secondary")">
-                                            @ticket.Status
+                                            @EnumHelper.GetStatusDisplayName(ticket.Status)
                                         </span>
                                     </td>
                                     <td>@ticket.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
