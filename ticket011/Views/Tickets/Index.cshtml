@@ -22,7 +22,7 @@
 {
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
         <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
     </div>
 }
 
@@ -30,7 +30,7 @@
 {
     <div class="alert alert-success alert-dismissible fade show" role="alert">
         <i class="bi bi-check-circle"></i> @TempData["Success"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
     </div>
 }
 
@@ -82,11 +82,11 @@
                                 <span class="badge @(item.Status == ticket011.Models.TicketStatus.Open ? "bg-warning" : 
                                          item.Status == ticket011.Models.TicketStatus.InProgress ? "bg-info" : 
                                          item.Status == ticket011.Models.TicketStatus.Resolved ? "bg-success" : "bg-secondary")">
-                                    @item.Status
+                                    @EnumHelper.GetStatusDisplayName(item.Status)
                                 </span>
                                 <span class="badge @(item.Priority == ticket011.Models.Priority.High ? "bg-danger" : 
                                          item.Priority == ticket011.Models.Priority.Medium ? "bg-warning" : "bg-secondary")">
-                                    @item.Priority
+                                    @EnumHelper.GetPriorityDisplayName(item.Priority)
                                 </span>
                             </div>
                         </div>

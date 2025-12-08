@@ -20,7 +20,7 @@
 {
     <div class="alert alert-success alert-dismissible fade show" role="alert">
         <i class="bi bi-check-circle"></i> @TempData["Success"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
     </div>
 }
 
@@ -28,7 +28,7 @@
 {
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
         <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
     </div>
 }
 
@@ -42,11 +42,11 @@
                     <span class="badge @(Model.Status == ticket011.Models.TicketStatus.Open ? "bg-warning" : 
                                          Model.Status == ticket011.Models.TicketStatus.InProgress ? "bg-info" : 
                                          Model.Status == ticket011.Models.TicketStatus.Resolved ? "bg-success" : "bg-secondary")">
-                        @Model.Status
+                        @EnumHelper.GetStatusDisplayName(Model.Status)
                     </span>
                     <span class="badge @(Model.Priority == ticket011.Models.Priority.High ? "bg-danger" : 
                                          Model.Priority == ticket011.Models.Priority.Medium ? "bg-warning" : "bg-secondary")">
-                        @Model.Priority
+                        @EnumHelper.GetPriorityDisplayName(Model.Priority)
                     </span>
                 </div>
             </div>
@@ -147,6 +147,38 @@
     </div>
 
     <div class="col-md-4">
+        <!-- AI Summary Card (for Support/Admin/Department) -->
+        @if (ViewBag.AISummary != null)
+        {
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="bi bi-robot"></i> AI Özeti</h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">@ViewBag.AISummary</p>
+                </div>
+            </div>
+        }
+
+        <!-- AI Response Draft Card (for Support/Admin/Department) -->
+        @if (ViewBag.AIResponseDraft != null && (isSupport || isAdmin || isDepartment))
+        {
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="bi bi-lightbulb"></i> AI Cevap Taslağı</h6>
+                </div>
+                <div class="card-body">
+                    <textarea id="aiResponseDraft" class="form-control mb-2" rows="5" readonly>@ViewBag.AIResponseDraft</textarea>
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="copyAIDraft()">
+                        <i class="bi bi-clipboard"></i> Kopyala
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-success" onclick="useAIDraft()">
+                        <i class="bi bi-check-circle"></i> Yorum Olarak Kullan
+                    </button>
+                </div>
+            </div>
+        }
+
         <!-- Status Change Card -->
         <div class="card mb-3">
             <div class="card-header">
@@ -238,3 +270,24 @@
         </div>
     </div>
 </div>
+
+<script>
+    function copyAIDraft() {
+        const draft = document.getElementById('aiResponseDraft');
+        draft.select();
+        document.execCommand('copy');
+        alert('Cevap taslağı kopyalandı!');
+    }
+
+    function useAIDraft() {
+        const draft = document.getElementById('aiResponseDraft').value;
+        const commentTextarea = document.querySelector('textarea[name="content"]');
+        if (commentTextarea) {
+            commentTextarea.value = draft;
+            commentTextarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            commentTextarea.focus();
+        } else {
+            alert('Yorum alanı bulunamadı. Lütfen sayfayı yenileyin.');
+        }
+    }
+</script>

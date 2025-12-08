@@ -17,30 +17,46 @@
                 <h5 class="mb-0"><i class="bi bi-file-text"></i> Ticket Bilgileri</h5>
             </div>
             <div class="card-body">
-                <form asp-action="Create">
+                <form asp-action="Create" id="ticketForm">
                     <div asp-validation-summary="All" class="alert alert-danger"></div>
                     
                     <div class="form-group mb-3">
                         <label asp-for="Title" class="form-label">
-                            <i class="bi bi-type"></i> Başlık
+                            <i class="bi bi-type"></i> Başlık <small class="text-muted">(Opsiyonel - AI otomatik oluşturabilir)</small>
                         </label>
-                        <input asp-for="Title" class="form-control" placeholder="Ticket başlığını giriniz" />
+                        <input asp-for="Title" class="form-control" placeholder="Ticket başlığını giriniz (opsiyonel)" id="titleInput" />
                         <span asp-validation-for="Title" class="text-danger"></span>
                     </div>
                     
                     <div class="form-group mb-3">
                         <label asp-for="Description" class="form-label">
-                            <i class="bi bi-card-text"></i> Açıklama
+                            <i class="bi bi-card-text"></i> Açıklama <span class="text-danger">*</span>
                         </label>
-                        <textarea asp-for="Description" class="form-control" rows="5" placeholder="Ticket açıklamasını detaylı bir şekilde yazınız"></textarea>
+                        <textarea asp-for="Description" class="form-control" rows="5" placeholder="Ticket açıklamasını detaylı bir şekilde yazınız. AI otomatik olarak kategori ve öncelik önerecektir." id="descriptionInput" required></textarea>
                         <span asp-validation-for="Description" class="text-danger"></span>
+                        <small class="text-muted">Açıklama yazdıktan sonra AI önerileri otomatik olarak görünecektir.</small>
+                    </div>
+
+                    <!-- AI Suggestions Card -->
+                    <div id="aiSuggestionsCard" class="card mb-3" style="display: none;">
+                        <div class="card-header bg-info text-white">
+                            <h6 class="mb-0"><i class="bi bi-robot"></i> AI Önerileri</h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="aiSuggestionsContent">
+                                <div class="spinner-border spinner-border-sm" role="status">
+                                    <span class="visually-hidden">Yükleniyor...</span>
+                                </div>
+                                <span class="ms-2">AI analiz ediyor...</span>
+                            </div>
+                        </div>
                     </div>
                     
                     <div class="form-group mb-3">
                         <label asp-for="DepartmentId" class="form-label">
-                            <i class="bi bi-building"></i> Departman
+                            <i class="bi bi-building"></i> Departman <span class="text-danger">*</span>
                         </label>
-                        <select asp-for="DepartmentId" asp-items="ViewBag.Departments" class="form-select" required>
+                        <select asp-for="DepartmentId" asp-items="ViewBag.Departments" class="form-select" required id="departmentSelect">
                             <option value="">Departman Seçiniz</option>
                         </select>
                         <span asp-validation-for="DepartmentId" class="text-danger"></span>
@@ -50,7 +66,11 @@
                         <label asp-for="Priority" class="form-label">
                             <i class="bi bi-exclamation-triangle"></i> Öncelik
                         </label>
-                        <select asp-for="Priority" asp-items="Html.GetEnumSelectList<ticket011.Models.Priority>()" class="form-select"></select>
+                        <select asp-for="Priority" class="form-select" id="prioritySelect">
+                            <option value="Low">Düşük</option>
+                            <option value="Medium">Orta</option>
+                            <option value="High">Yüksek</option>
+                        </select>
                         <span asp-validation-for="Priority" class="text-danger"></span>
                     </div>
                     
@@ -70,4 +90,96 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        let suggestionTimeout;
+        const descriptionInput = document.getElementById('descriptionInput');
+        const aiSuggestionsCard = document.getElementById('aiSuggestionsCard');
+        const aiSuggestionsContent = document.getElementById('aiSuggestionsContent');
+        const departmentSelect = document.getElementById('departmentSelect');
+        const prioritySelect = document.getElementById('prioritySelect');
+
+        descriptionInput.addEventListener('input', function() {
+            const description = this.value.trim();
+            
+            clearTimeout(suggestionTimeout);
+            
+            if (description.length < 10) {
+                aiSuggestionsCard.style.display = 'none';
+                return;
+            }
+
+            // Debounce: wait 1 second after user stops typing
+            suggestionTimeout = setTimeout(async () => {
+                aiSuggestionsCard.style.display = 'block';
+                aiSuggestionsContent.innerHTML = '<div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Yükleniyor...</span></div><span class="ms-2">AI analiz ediyor...</span>';
+
+                try {
+                    const response = await fetch('@Url.Action("GetAISuggestions", "Tickets")', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                        },
+                        body: JSON.stringify(description)
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        let html = '<div class="alert alert-info mb-2">';
+                        if (data.category) {
+                            html += `<p class="mb-1"><strong>Önerilen Kategori:</strong> ${data.category}</p>`;
+                            // Try to match category with department (simplified)
+                            const options = Array.from(departmentSelect.options);
+                            const matchingOption = options.find(opt => 
+                                opt.text.toLowerCase().includes(data.category.toLowerCase()) || 
+                                data.category.toLowerCase().includes(opt.text.toLowerCase())
+                            );
+                            if (matchingOption) {
+                                html += `<p class="mb-1"><small>💡 Önerilen departman: <strong>${matchingOption.text}</strong></small></p>`;
+                            }
+                        }
+                        html += `<p class="mb-1"><strong>Önerilen Öncelik:</strong> ${data.priority === 'High' ? 'Yüksek' : data.priority === 'Medium' ? 'Orta' : 'Düşük'}</p>`;
+                        if (data.reasoning) {
+                            html += `<p class="mb-0"><small><em>${data.reasoning}</em></small></p>`;
+                        }
+                        html += '</div>';
+                        html += '<button type="button" class="btn btn-sm btn-outline-primary" onclick="applyAISuggestions()">Önerileri Uygula</button>';
+                        
+                        aiSuggestionsContent.innerHTML = html;
+                        
+                        // Store suggestions for apply button
+                        window.aiSuggestions = {
+                            category: data.category,
+                            priority: data.priority
+                        };
+                    } else {
+                        aiSuggestionsContent.innerHTML = '<div class="alert alert-warning">AI önerisi alınamadı. Lütfen manuel seçim yapın.</div>';
+                    }
+                } catch (error) {
+                    console.error('AI önerisi alınırken hata:', error);
+                    aiSuggestionsContent.innerHTML = '<div class="alert alert-warning">AI önerisi alınırken hata oluştu. Lütfen manuel seçim yapın.</div>';
+                }
+            }, 1000);
+        });
+
+        function applyAISuggestions() {
+            if (window.aiSuggestions) {
+                // Set priority
+                prioritySelect.value = window.aiSuggestions.priority;
+                
+                // Try to set department (simplified matching)
+                if (window.aiSuggestions.category) {
+                    const options = Array.from(departmentSelect.options);
+                    const matchingOption = options.find(opt => 
+                        opt.text.toLowerCase().includes(window.aiSuggestions.category.toLowerCase()) || 
+                        window.aiSuggestions.category.toLowerCase().includes(opt.text.toLowerCase())
+                    );
+                    if (matchingOption) {
+                        departmentSelect.value = matchingOption.value;
+                    }
+                }
+            }
+        }
+    </script>
 }
