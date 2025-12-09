@@ -17,6 +17,9 @@ namespace ticket011.Models
         
         public Priority Priority { get; set; } = Priority.Medium;
         
+        [StringLength(50)]
+        public string? Category { get; set; }
+        
         [Required(ErrorMessage = "Departman seçimi zorunludur")]
         public int DepartmentId { get; set; }
         public Department Department { get; set; } = null!;

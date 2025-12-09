@@ -15,6 +15,10 @@ namespace ticket011.Models
 
         public Priority Priority { get; set; } = Priority.Medium;
 
+        // Category field
+        [StringLength(50)]
+        public string? Category { get; set; }
+
         // AI suggestions
         public string? SuggestedCategory { get; set; }
         public string? SuggestionReasoning { get; set; }

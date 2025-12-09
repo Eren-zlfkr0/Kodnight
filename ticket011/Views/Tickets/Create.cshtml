@@ -53,6 +53,15 @@
                     </div>
                     
                     <div class="form-group mb-3">
+                        <label asp-for="Category" class="form-label">
+                            <i class="bi bi-tag"></i> Kategori <small class="text-muted">(AI otomatik önerebilir)</small>
+                        </label>
+                        <input asp-for="Category" class="form-control" placeholder="Kategori (örn: İnternet, Yazılım, Donanım)" id="categoryInput" />
+                        <span asp-validation-for="Category" class="text-danger"></span>
+                        <small class="text-muted">AI açıklamaya göre otomatik kategori önerecektir.</small>
+                    </div>
+                    
+                    <div class="form-group mb-3">
                         <label asp-for="DepartmentId" class="form-label">
                             <i class="bi bi-building"></i> Departman <span class="text-danger">*</span>
                         </label>
@@ -97,6 +106,7 @@
         const aiSuggestionsContent = document.getElementById('aiSuggestionsContent');
         const departmentSelect = document.getElementById('departmentSelect');
         const prioritySelect = document.getElementById('prioritySelect');
+        const categoryInput = document.getElementById('categoryInput');
 
         descriptionInput.addEventListener('input', function() {
             const description = this.value.trim();
@@ -128,7 +138,11 @@
                     if (data.success) {
                         let html = '<div class="alert alert-info mb-2">';
                         if (data.category) {
-                            html += `<p class="mb-1"><strong>Önerilen Kategori:</strong> ${data.category}</p>`;
+                            html += `<p class="mb-1"><strong>Önerilen Kategori:</strong> <span class="badge bg-primary">${data.category}</span></p>`;
+                            // Auto-apply category if field is empty
+                            if (!categoryInput.value || categoryInput.value.trim() === '') {
+                                categoryInput.value = data.category;
+                            }
                             // Try to match category with department (simplified)
                             const options = Array.from(departmentSelect.options);
                             const matchingOption = options.find(opt => 
@@ -165,6 +179,11 @@
 
         function applyAISuggestions() {
             if (window.aiSuggestions) {
+                // Set category
+                if (window.aiSuggestions.category) {
+                    categoryInput.value = window.aiSuggestions.category;
+                }
+                
                 // Set priority
                 prioritySelect.value = window.aiSuggestions.priority;
                 

@@ -29,6 +29,26 @@ namespace ticket011.Data
                 else
                 {
                     logger.LogInformation("Veritabanı bağlantısı başarılı.");
+                    
+                    // Category sütununu kontrol et ve yoksa ekle
+                    try
+                    {
+                        var connection = context.Database.GetDbConnection();
+                        await connection.OpenAsync();
+                        using var command = connection.CreateCommand();
+                        command.CommandText = @"
+                            IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID(N'[dbo].[Tickets]') AND name = 'Category')
+                            BEGIN
+                                ALTER TABLE Tickets ADD Category NVARCHAR(50) NULL;
+                            END";
+                        await command.ExecuteNonQueryAsync();
+                        await connection.CloseAsync();
+                        logger.LogInformation("Category sütunu kontrol edildi ve gerekirse eklendi.");
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogWarning(ex, "Category sütunu kontrol edilirken hata oluştu (devam ediliyor): {Message}", ex.Message);
+                    }
                 }
             }
             catch (Exception ex)

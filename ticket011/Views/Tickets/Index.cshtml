@@ -78,7 +78,13 @@
                     <div class="ticket-card-header">
                         <div>
                             <h5 class="ticket-title">@item.Title</h5>
-                            <div class="d-flex gap-2 mb-2">
+                            <div class="d-flex gap-2 mb-2 flex-wrap">
+                                @if (!string.IsNullOrEmpty(item.Category))
+                                {
+                                    <span class="badge bg-primary">
+                                        <i class="bi bi-tag"></i> @item.Category
+                                    </span>
+                                }
                                 <span class="badge @(item.Status == ticket011.Models.TicketStatus.Open ? "bg-warning" : 
                                          item.Status == ticket011.Models.TicketStatus.InProgress ? "bg-info" : 
                                          item.Status == ticket011.Models.TicketStatus.Resolved ? "bg-success" : "bg-secondary")">

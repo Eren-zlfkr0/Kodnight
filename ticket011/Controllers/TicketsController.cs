@@ -214,13 +214,21 @@ namespace ticket011.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Unauthorized();
 
-            // If no department selected, try to get AI suggestion
-            if (!viewModel.DepartmentId.HasValue && !string.IsNullOrWhiteSpace(viewModel.Description))
+            // Get AI suggestion for category and priority
+            if (!string.IsNullOrWhiteSpace(viewModel.Description))
             {
                 try
                 {
                     var suggestion = await _aiService.SuggestCategoryAndPriorityAsync(viewModel.Description);
                     viewModel.SuggestedCategory = suggestion.SuggestedCategory;
+                    
+                    // Auto-apply category if not set
+                    if (string.IsNullOrWhiteSpace(viewModel.Category) && !string.IsNullOrWhiteSpace(suggestion.SuggestedCategory))
+                    {
+                        viewModel.Category = suggestion.SuggestedCategory;
+                    }
+                    
+                    // Auto-apply priority if still default
                     if (viewModel.Priority == Priority.Medium)
                     {
                         viewModel.Priority = suggestion.SuggestedPriority;
@@ -273,6 +281,7 @@ namespace ticket011.Controllers
                         Description = viewModel.Description,
                         DepartmentId = viewModel.DepartmentId.Value,
                         Priority = viewModel.Priority,
+                        Category = viewModel.Category,
                         Status = TicketStatus.Open,
                         CreatedAt = DateTime.UtcNow,
                         Department = department,
@@ -348,7 +357,7 @@ namespace ticket011.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,Support")]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Status,Priority")] Ticket ticket)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Category,Status,Priority")] Ticket ticket)
         {
             if (id != ticket.Id)
             {
@@ -377,6 +386,7 @@ namespace ticket011.Controllers
             ModelState.Remove("CreatedBy");
             ModelState.Remove("AssignedTo");
             ModelState.Remove("Comments");
+            ModelState.Remove("Category");
 
             if (ModelState.IsValid)
             {
@@ -386,6 +396,7 @@ namespace ticket011.Controllers
                     
                     existingTicket.Title = ticket.Title;
                     existingTicket.Description = ticket.Description;
+                    existingTicket.Category = ticket.Category;
                     existingTicket.Status = ticket.Status;
                     existingTicket.Priority = ticket.Priority;
                     existingTicket.UpdatedAt = DateTime.UtcNow;
@@ -408,13 +419,16 @@ namespace ticket011.Controllers
                         _logger.LogInformation("Ticket {TicketId} resolved, sending notification", ticket.Id);
                         try
                         {
+                            // Load related entities for notification
+                            await _context.Entry(existingTicket).Reference(t => t.Department).LoadAsync();
+                            await _context.Entry(existingTicket).Reference(t => t.CreatedBy).LoadAsync();
+                            if (existingTicket.AssignedToId != null)
+                            {
+                                await _context.Entry(existingTicket).Reference(t => t.AssignedTo).LoadAsync();
+                            }
+                            
                             var recipientEmail = existingTicket.CreatedBy?.Email;
-                            await _notificationService.SendTicketResolvedNotificationAsync(
-                                ticket.Id,
-                                ticket.Title,
-                                ticket.Description,
-                                ticket.Status.ToString(),
-                                recipientEmail);
+                            await _notificationService.SendTicketResolvedNotificationAsync(existingTicket, recipientEmail);
                         }
                         catch (Exception ex)
                         {
@@ -501,16 +515,16 @@ namespace ticket011.Controllers
                 _logger.LogInformation("Ticket {TicketId} resolved via ChangeStatus, sending notification", ticket.Id);
                 try
                 {
-                    // Load ticket with CreatedBy for email
+                    // Load related entities for notification
+                    await _context.Entry(ticket).Reference(t => t.Department).LoadAsync();
                     await _context.Entry(ticket).Reference(t => t.CreatedBy).LoadAsync();
-                    var recipientEmail = ticket.CreatedBy?.Email;
+                    if (ticket.AssignedToId != null)
+                    {
+                        await _context.Entry(ticket).Reference(t => t.AssignedTo).LoadAsync();
+                    }
                     
-                    await _notificationService.SendTicketResolvedNotificationAsync(
-                        ticket.Id,
-                        ticket.Title,
-                        ticket.Description,
-                        ticket.Status.ToString(),
-                        recipientEmail);
+                    var recipientEmail = ticket.CreatedBy?.Email;
+                    await _notificationService.SendTicketResolvedNotificationAsync(ticket, recipientEmail);
                 }
                 catch (Exception ex)
                 {
