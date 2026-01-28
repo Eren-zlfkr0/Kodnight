@@ -19,81 +19,81 @@ build_property.TargetFrameworkIdentifier = .NETCoreApp
 build_property.TargetFrameworkVersion = v9.0
 build_property.RootNamespace = ticket011
 build_property.RootNamespace = ticket011
-build_property.ProjectDir = C:\Users\CASPER\OneDrive\Desktop\KODnİGHT\Kodnight\Kodnight\ticket011\
+build_property.ProjectDir = C:\Users\CASPER\OneDrive\Desktop\kodnight\Kodnight\ticket011\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 9.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = C:\Users\CASPER\OneDrive\Desktop\KODnİGHT\Kodnight\Kodnight\ticket011
+build_property.MSBuildProjectDirectory = C:\Users\CASPER\OneDrive\Desktop\kodnight\Kodnight\ticket011
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 9.0
 build_property.EnableCodeStyleSeverity = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Account/Login.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Account/Login.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Account/LoginSelection.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Account/LoginSelection.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dpblNlbGVjdGlvbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Account/Register.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Account/Register.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxSZWdpc3Rlci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Departments/AssignTicket.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Departments/AssignTicket.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGVwYXJ0bWVudHNcQXNzaWduVGlja2V0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Departments/SupportUsers.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Departments/SupportUsers.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGVwYXJ0bWVudHNcU3VwcG9ydFVzZXJzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Departments/WeeklyReport.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Departments/WeeklyReport.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGVwYXJ0bWVudHNcV2Vla2x5UmVwb3J0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Home/Index.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Home/Privacy.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Shared/Error.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Shared/_ValidationScriptsPartial.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Tickets/Create.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Tickets/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGlja2V0c1xDcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Tickets/Details.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Tickets/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGlja2V0c1xEZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Tickets/Edit.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Tickets/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGlja2V0c1xFZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Tickets/Index.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Tickets/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGlja2V0c1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/_ViewImports.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/_ViewStart.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/CASPER/OneDrive/Desktop/KODnİGHT/Kodnight/Kodnight/ticket011/Views/Shared/_Layout.cshtml]
+[C:/Users/CASPER/OneDrive/Desktop/kodnight/Kodnight/ticket011/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-kaug5z3uyz

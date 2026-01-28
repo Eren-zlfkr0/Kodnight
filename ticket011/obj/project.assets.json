@@ -9591,11 +9591,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\CASPER\\OneDrive\\Desktop\\KODnİGHT\\Kodnight\\Kodnight\\ticket011\\ticket011.csproj",
+      "projectUniqueName": "C:\\Users\\CASPER\\OneDrive\\Desktop\\kodnight\\Kodnight\\ticket011\\ticket011.csproj",
       "projectName": "ticket011",
-      "projectPath": "C:\\Users\\CASPER\\OneDrive\\Desktop\\KODnİGHT\\Kodnight\\Kodnight\\ticket011\\ticket011.csproj",
+      "projectPath": "C:\\Users\\CASPER\\OneDrive\\Desktop\\kodnight\\Kodnight\\ticket011\\ticket011.csproj",
       "packagesPath": "C:\\Users\\CASPER\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\CASPER\\OneDrive\\Desktop\\KODnİGHT\\Kodnight\\Kodnight\\ticket011\\obj\\",
+      "outputPath": "C:\\Users\\CASPER\\OneDrive\\Desktop\\kodnight\\Kodnight\\ticket011\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
